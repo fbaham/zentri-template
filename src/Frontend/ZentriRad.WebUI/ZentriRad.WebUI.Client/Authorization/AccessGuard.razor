@@ -1,0 +1,48 @@
+@implements IDisposable
+@inject PermissionState Permissions
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger" role="alert">@_error <button class="btn btn-sm btn-outline-danger" @onclick="LoadAsync">Reintentar</button></div>
+}
+else if (_loading || !Permissions.IsLoaded)
+{
+    <p role="status">Comprobando permisos…</p>
+}
+else if (Permissions.HasScope(Resource, Scope))
+{
+    <CascadingValue @key="Permissions.IdentityVersion" Value="Permissions.IdentityVersion" Name="PermissionIdentityVersion" IsFixed="true">@ChildContent</CascadingValue>
+}
+else
+{
+    <div class="alert alert-warning" role="alert">No tienes permiso para acceder a esta sección.</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Resource { get; set; } = "";
+    [Parameter] public string Scope { get; set; } = "read";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    private bool _loading = true;
+    private string? _error;
+    protected override void OnInitialized() => Permissions.Changed += Changed;
+    protected override Task OnParametersSetAsync() => LoadAsync();
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        try { await Permissions.LoadAsync(); }
+        catch (AccessTokenNotAvailableException exception)
+        {
+            _error = "Tu sesión venció. Inicia sesión para continuar.";
+            exception.Redirect();
+        }
+        catch { _error = "No se pudieron obtener los permisos. No se solicitaron datos de esta sección."; }
+        finally { _loading = false; }
+    }
+    private void Changed() => _ = InvokeAsync(async () =>
+    {
+        if (!Permissions.IsLoaded) await LoadAsync();
+        StateHasChanged();
+    });
+    public void Dispose() => Permissions.Changed -= Changed;
+}

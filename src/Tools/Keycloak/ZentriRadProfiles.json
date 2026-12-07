@@ -1,0 +1,9 @@
+{
+  "roles": {
+    "zentrirad-user": {
+      "kind": "profile",
+      "grants": ["todo-lists:read", "todo-lists:write"]
+    }
+  },
+  "unassigned": []
+}

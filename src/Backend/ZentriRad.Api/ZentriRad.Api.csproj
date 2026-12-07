@@ -1,0 +1,70 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <UserSecretsId>9ede9433-e67d-49b9-a955-a9f959c16e42</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Keycloak.AuthServices.Authentication" Version="3.0.0" />
+    <PackageReference Include="Keycloak.AuthServices.Authorization" Version="3.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="NSwag.AspNetCore" Version="14.6.3" />
+    <PackageReference Include="NSwag.MSBuild" Version="14.6.3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\zentri-rad.ServiceDefaults\zentri-rad.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\ZentriRad.Application\ZentriRad.Application.csproj" />
+    <ProjectReference Include="..\ZentriRad.Infrastructure\ZentriRad.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- NSwag 14.6.3 solo trae el ejecutable Net100; DOTNET_ROLL_FORWARD=Major lo deja correr en .NET 11 cuando no hay runtime 10 instalado. -->
+  <Target Name="NSwag" AfterTargets="PostBuildEvent" Condition=" '$(Configuration)' == 'Debug' And '$(SkipNSwag)' != 'True' ">
+    <Exec ConsoleToMSBuild="true" ContinueOnError="true" WorkingDirectory="$(ProjectDir)" EnvironmentVariables="ASPNETCORE_ENVIRONMENT=Development;NSwag__GenerateDocument=true;DOTNET_ROLL_FORWARD=Major" Command="$(NSwagExe_Net100) run config.nswag /variables:Configuration=$(Configuration)">
+      <Output TaskParameter="ExitCode" PropertyName="NSwagExitCode" />
+      <Output TaskParameter="ConsoleOutput" PropertyName="NSwagOutput" />
+    </Exec>
+
+    <Message Text="$(NSwagOutput)" Condition="'$(NSwagExitCode)' == '0'" Importance="low" />
+    <Error Text="$(NSwagOutput)" Condition="'$(NSwagExitCode)' != '0'" />
+
+    <!-- config.nswag también genera el cliente del frontend; se normaliza para que la salida sea determinista. -->
+    <TrimTrailingWhitespace Files="$(MSBuildProjectDirectory)\..\..\Frontend\ZentriRad.WebUI\ZentriRad.WebUI.Client\Api\Generated\ZentriRadApiClient.cs" />
+  </Target>
+
+  <UsingTask TaskName="TrimTrailingWhitespace" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Code Type="Fragment" Language="cs">
+<![CDATA[
+foreach (var file in Files)
+{
+    var path = file.GetMetadata("FullPath");
+    var original = File.ReadAllText(path);
+    var normalized = string.Join(Environment.NewLine, original.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n').Select(line => line.TrimEnd()));
+    if (normalized != original)
+    {
+        File.WriteAllText(path, normalized);
+    }
+}
+]]>
+      </Code>
+    </Task>
+  </UsingTask>
+</Project>

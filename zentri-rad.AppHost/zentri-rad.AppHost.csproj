@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>f8c6cf25-7efe-4b5b-9ba2-07148164d6cc</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\Backend\ZentriRad.Api\ZentriRad.Api.csproj" />
+    <ProjectReference Include="..\src\Frontend\ZentriRad.WebUI\ZentriRad.WebUI\ZentriRad.WebUI.csproj" />
+  </ItemGroup>
+
+</Project>

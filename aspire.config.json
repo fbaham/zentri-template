@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "zentri-rad.AppHost/zentri-rad.AppHost.csproj"
+  }
+}

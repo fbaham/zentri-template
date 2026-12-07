@@ -1,0 +1,11 @@
+@ZentriRad.Api_HostAddress = http://localhost:5206
+
+GET {{ZentriRad.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{ZentriRad.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

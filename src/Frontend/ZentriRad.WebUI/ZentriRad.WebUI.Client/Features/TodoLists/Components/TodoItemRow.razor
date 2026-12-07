@@ -1,0 +1,24 @@
+@using ZentriRad.WebUI.Client.Features.TodoLists.Models
+
+<li class="list-group-item d-flex align-items-center gap-2">
+    <input type="checkbox" class="form-check-input mt-0" id="@_id" checked="@Item.IsCompleted"
+           disabled="@(Item.Busy || !CanWrite)" @onchange="() => OnToggle.InvokeAsync(Item)" />
+    <label class="flex-grow-1 @(Item.IsCompleted ? "text-decoration-line-through text-muted" : null)" for="@_id">@Item.Title</label>
+    @if (Item.Busy)
+    {
+        <span class="spinner-border spinner-border-sm" role="status" aria-label="Guardando"></span>
+    }
+    @if (CanWrite)
+    {
+        <button type="button" class="btn btn-sm btn-outline-danger" disabled="@Item.Busy"
+                @onclick="() => OnDelete.InvokeAsync(Item)">Eliminar</button>
+    }
+</li>
+
+@code {
+    private readonly string _id = $"item-{Guid.NewGuid():N}";
+    [Parameter, EditorRequired] public TodoItemViewModel Item { get; set; } = default!;
+    [Parameter] public bool CanWrite { get; set; }
+    [Parameter] public EventCallback<TodoItemViewModel> OnToggle { get; set; }
+    [Parameter] public EventCallback<TodoItemViewModel> OnDelete { get; set; }
+}

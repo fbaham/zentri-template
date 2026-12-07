@@ -1,0 +1,174 @@
+@page "/todo-lists"
+@attribute [Authorize]
+@inject IZentriRadApiClient Api
+@inject PermissionState Permissions
+@using ZentriRad.WebUI.Client.Features.TodoLists.Components
+
+<PageTitle>Mis listados · ZENTRI RAD</PageTitle>
+
+<div class="container py-3">
+    <h1 class="h3">Mis listados</h1>
+    <AccessGuard Resource="todo-lists">
+        @if (CanWrite)
+        {
+            <h2 class="h5">Nuevo listado</h2>
+            <TodoListForm Label="Título del nuevo listado" Placeholder="Título del nuevo listado" SubmitText="Crear listado"
+                          Busy="_busy" OnSubmit="CreateAsync" />
+        }
+
+        @if (_actionError is not null)
+        {
+            <div class="alert alert-danger" role="alert">@_actionError</div>
+        }
+
+        @if (_loading)
+        {
+            <p role="status">Cargando listados…</p>
+        }
+        else if (_loadError is not null)
+        {
+            <div class="alert alert-danger" role="alert">@_loadError
+                <button class="btn btn-sm btn-outline-danger ms-2" @onclick="LoadAsync">Reintentar</button></div>
+        }
+        else if (_lists.Count == 0)
+        {
+            <p class="text-muted">Aún no tienes listados.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var list in _lists)
+                {
+                    <li class="list-group-item" @key="list.Id">
+                        @if (_renamingId == list.Id)
+                        {
+                            <TodoListForm Label="Nuevo título" Placeholder="Nuevo título" SubmitText="Guardar" InitialValue="@list.Title"
+                                          Busy="_busy" OnSubmit="title => RenameAsync(list.Id, title)" />
+                            <button class="btn btn-sm btn-link" @onclick="() => _renamingId = null">Cancelar</button>
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center gap-2">
+                                <a class="flex-grow-1" href="/todo-lists/@list.Id">@list.Title</a>
+                                <span class="badge text-bg-secondary" title="Completados / total">@list.CompletedItems/@list.TotalItems</span>
+                                @if (CanWrite)
+                                {
+                                    <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => _renamingId = list.Id">Renombrar</button>
+                                    @if (_confirmDeleteId == list.Id)
+                                    {
+                                        <button class="btn btn-sm btn-danger" disabled="@_busy" @onclick="() => DeleteAsync(list.Id)">Confirmar eliminación</button>
+                                        <button class="btn btn-sm btn-link" @onclick="() => _confirmDeleteId = null">Cancelar</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => _confirmDeleteId = list.Id">Eliminar</button>
+                                    }
+                                }
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </AccessGuard>
+</div>
+
+@code {
+    private List<TodoListSummaryDto> _lists = [];
+    private bool _loading = true;
+    private bool _busy;
+    private string? _loadError;
+    private string? _actionError;
+    private int? _renamingId;
+    private int? _confirmDeleteId;
+
+    private bool CanWrite => Permissions.HasScope("todo-lists", "write");
+
+    // AccessGuard solo instancia este contenido con permiso, pero la carga se inicia aquí:
+    // se espera a que los permisos estén listos para no pedir datos sin permiso.
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await Permissions.LoadAsync();
+        }
+        catch
+        {
+            _loading = false;
+            return;
+        }
+
+        if (Permissions.HasScope("todo-lists", "read"))
+        {
+            await LoadAsync();
+        }
+        else
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _loadError = null;
+        try
+        {
+            _lists = (await Api.GetTodoListsAsync()).ToList();
+        }
+        catch (Exception exception)
+        {
+            _loadError = ApiErrors.Message(exception);
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged(); // OnSubmit del formulario es un Func, no un EventCallback: el padre no se re-renderiza solo
+        }
+    }
+
+    private async Task<bool> RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        _actionError = null;
+        try
+        {
+            await action();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _actionError = ApiErrors.Message(exception);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task<bool> CreateAsync(string title)
+    {
+        var ok = await RunAsync(() => Api.CreateTodoListAsync(new CreateTodoListRequest { Title = title }));
+        if (ok) await LoadAsync();
+        return ok;
+    }
+
+    private async Task<bool> RenameAsync(int id, string title)
+    {
+        var ok = await RunAsync(() => Api.RenameTodoListAsync(id, new RenameTodoListRequest { Title = title }));
+        if (ok)
+        {
+            _renamingId = null;
+            await LoadAsync();
+        }
+        return ok;
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        _confirmDeleteId = null;
+        if (await RunAsync(() => Api.DeleteTodoListAsync(id))) await LoadAsync();
+    }
+}

@@ -1,0 +1,183 @@
+@page "/todo-lists/{Id:int}"
+@attribute [Authorize]
+@inject IZentriRadApiClient Api
+@inject PermissionState Permissions
+@using ZentriRad.WebUI.Client.Features.TodoLists.Components
+@using ZentriRad.WebUI.Client.Features.TodoLists.Models
+
+<PageTitle>@(_title ?? "Listado") · ZENTRI RAD</PageTitle>
+
+<div class="container py-3">
+    <p><a href="/todo-lists">&larr; Mis listados</a></p>
+    <AccessGuard Resource="todo-lists">
+        @if (_loading)
+        {
+            <p role="status">Cargando listado…</p>
+        }
+        else if (_notFound)
+        {
+            <div class="alert alert-warning" role="alert">Listado no encontrado. <a href="/todo-lists">Volver a Mis listados</a></div>
+        }
+        else if (_loadError is not null)
+        {
+            <div class="alert alert-danger" role="alert">@_loadError
+                <button class="btn btn-sm btn-outline-danger ms-2" @onclick="LoadAsync">Reintentar</button></div>
+        }
+        else
+        {
+            <h1 class="h3">@_title</h1>
+
+            @if (_actionError is not null)
+            {
+                <div class="alert alert-danger" role="alert">@_actionError</div>
+            }
+
+            @if (CanWrite)
+            {
+                <h2 class="h5">Agregar ToDo</h2>
+                <TodoListForm Label="Título del ToDo" Placeholder="Título del ToDo" SubmitText="Agregar ToDo"
+                              Busy="_adding" OnSubmit="AddAsync" />
+            }
+
+            @if (_items.Count == 0)
+            {
+                <p class="text-muted">Este listado aún no tiene ToDos.</p>
+            }
+            else
+            {
+                <ul class="list-group">
+                    @foreach (var item in _items)
+                    {
+                        <TodoItemRow @key="item.Id" Item="item" CanWrite="CanWrite" OnToggle="ToggleAsync" OnDelete="DeleteAsync" />
+                    }
+                </ul>
+            }
+        }
+    </AccessGuard>
+</div>
+
+@code {
+    private List<TodoItemViewModel> _items = [];
+    private string? _title;
+    private bool _loading = true;
+    private bool _notFound;
+    private bool _adding;
+    private string? _loadError;
+    private string? _actionError;
+
+    [Parameter] public int Id { get; set; }
+
+    private bool CanWrite => Permissions.HasScope("todo-lists", "write");
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        try
+        {
+            await Permissions.LoadAsync();
+        }
+        catch
+        {
+            _loading = false;
+            return;
+        }
+
+        if (Permissions.HasScope("todo-lists", "read"))
+        {
+            await LoadAsync();
+        }
+        else
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _loadError = null;
+        _notFound = false;
+        try
+        {
+            var list = await Api.GetTodoListAsync(Id);
+            _title = list.Title;
+            _items = list.Items
+                .Select(item => new TodoItemViewModel { Id = item.Id, Title = item.Title, IsCompleted = item.IsCompleted })
+                .ToList();
+        }
+        catch (ZentriRadApiClientException exception) when (exception.StatusCode == 404)
+        {
+            _notFound = true;
+        }
+        catch (Exception exception)
+        {
+            _loadError = ApiErrors.Message(exception);
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged(); // OnSubmit del formulario es un Func, no un EventCallback: el padre no se re-renderiza solo
+        }
+    }
+
+    private async Task<bool> AddAsync(string title)
+    {
+        _adding = true;
+        _actionError = null;
+        try
+        {
+            await Api.AddTodoItemAsync(Id, new AddTodoItemRequest { Title = title });
+            await LoadAsync();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _actionError = ApiErrors.Message(exception);
+            return false;
+        }
+        finally
+        {
+            _adding = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleAsync(TodoItemViewModel item)
+    {
+        if (item.Busy) return;
+        var target = !item.IsCompleted;
+        item.Busy = true;
+        item.IsCompleted = target; // optimista; se revierte si falla
+        _actionError = null;
+        try
+        {
+            await Api.SetTodoItemCompletedAsync(Id, item.Id, new SetTodoItemCompletedRequest { IsCompleted = target });
+        }
+        catch (Exception exception)
+        {
+            item.IsCompleted = !target;
+            _actionError = ApiErrors.Message(exception);
+        }
+        finally
+        {
+            item.Busy = false;
+        }
+    }
+
+    private async Task DeleteAsync(TodoItemViewModel item)
+    {
+        if (item.Busy) return;
+        item.Busy = true;
+        _actionError = null;
+        try
+        {
+            await Api.DeleteTodoItemAsync(Id, item.Id);
+            _items.Remove(item);
+        }
+        catch (Exception exception)
+        {
+            _actionError = ApiErrors.Message(exception);
+            item.Busy = false;
+        }
+    }
+}

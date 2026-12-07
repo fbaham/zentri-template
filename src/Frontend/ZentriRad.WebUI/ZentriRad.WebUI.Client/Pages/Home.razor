@@ -1,0 +1,16 @@
+@page "/"
+
+<PageTitle>Inicio · ZENTRI RAD</PageTitle>
+
+<div class="container py-3">
+    <h1>ZENTRI RAD</h1>
+    <p>Bienvenido.</p>
+    <AuthorizeView>
+        <Authorized>
+            <a class="btn btn-primary" href="/todo-lists">Mis listados</a>
+        </Authorized>
+        <NotAuthorized>
+            <p>Inicia sesión para ver tus listados.</p>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>

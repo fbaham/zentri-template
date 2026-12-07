@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Backend/">
+    <Project Path="src/Backend/ZentriRad.Api/ZentriRad.Api.csproj" />
+    <Project Path="src/Backend/ZentriRad.Application/ZentriRad.Application.csproj" />
+    <Project Path="src/Backend/ZentriRad.Domain/ZentriRad.Domain.csproj" />
+    <Project Path="src/Backend/ZentriRad.Infrastructure/ZentriRad.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Frontend/">
+    <Project Path="src/Frontend/ZentriRad.WebUI/ZentriRad.WebUI.Client/ZentriRad.WebUI.Client.csproj" />
+    <Project Path="src/Frontend/ZentriRad.WebUI/ZentriRad.WebUI/ZentriRad.WebUI.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Backend/">
+    <Project Path="tests/Backend/ZentriRad.Application.FunctionalTests/ZentriRad.Application.FunctionalTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Frontend/">
+    <Project Path="tests/Frontend/ZentriRad.WebUI.Tests/ZentriRad.WebUI.Tests.csproj" />
+  </Folder>
+  <Project Path="zentri-rad.AppHost/zentri-rad.AppHost.csproj" />
+  <Project Path="zentri-rad.ServiceDefaults/zentri-rad.ServiceDefaults.csproj" />
+</Solution>

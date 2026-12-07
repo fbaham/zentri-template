@@ -1,0 +1,11 @@
+@page "/authentication/{action}"
+
+<PageTitle>Autenticación · ZENTRI RAD</PageTitle>
+
+<h1>Autenticación</h1>
+<RemoteAuthenticatorView Action="@Action" />
+
+@code {
+    [Parameter]
+    public string? Action { get; set; }
+}
