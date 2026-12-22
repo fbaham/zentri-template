@@ -1,20 +1,20 @@
 @implements IDisposable
 @inject PermissionState Permissions
 
-<nav class="navbar navbar-expand navbar-dark bg-dark px-3">
-    <a class="navbar-brand" href="/">ZENTRI RAD</a>
-    <ul class="navbar-nav">
-        <li class="nav-item"><NavLink class="nav-link" href="/" Match="NavLinkMatch.All">Inicio</NavLink></li>
-        <AuthorizeView>
-            <Authorized>
-                @if (Permissions.HasScope("todo-lists", "read"))
-                {
-                    <li class="nav-item"><NavLink class="nav-link" href="/todo-lists">Mis listados</NavLink></li>
-                }
-            </Authorized>
-        </AuthorizeView>
-    </ul>
-    <div class="ms-auto d-flex align-items-center">
+<nav class="zr-header" aria-label="Navegación principal">
+    <a class="zr-brand" href="/">ZENTRI RAD</a>
+    <FluentAnchorButton Href="/" Appearance="ButtonAppearance.Transparent" Color="inherit"
+                        IconStart="@(new Icons.Regular.Size20.Home().WithColor("currentColor"))">Inicio</FluentAnchorButton>
+    <AuthorizeView>
+        <Authorized>
+            @if (Permissions.HasScope("todo-lists", "read"))
+            {
+                <FluentAnchorButton Href="/todo-lists" Appearance="ButtonAppearance.Transparent" Color="inherit"
+                                    IconStart="@(new Icons.Regular.Size20.TaskListLtr().WithColor("currentColor"))">Mis listados</FluentAnchorButton>
+            }
+        </Authorized>
+    </AuthorizeView>
+    <div class="zr-header-end">
         <LoginDisplay />
     </div>
 </nav>

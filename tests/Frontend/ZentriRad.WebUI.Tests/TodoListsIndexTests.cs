@@ -16,7 +16,7 @@ public class TodoListsIndexTests
 
         view.WaitForAssertion(() =>
         {
-            var badges = view.FindAll(".badge").Select(badge => badge.TextContent.Trim()).ToList();
+            var badges = view.FindAll("fluent-badge").Select(badge => badge.TextContent.Trim()).ToList();
             Assert.That(badges, Is.EqualTo(new[] { "2/3", "0/1" }));
             Assert.That(view.Markup, Does.Contain("Compras"));
             Assert.That(view.Markup, Does.Contain("Trabajo"));
@@ -40,7 +40,7 @@ public class TodoListsIndexTests
         var view = fixture.Context.Render<TodoListsPage>();
         view.WaitForAssertion(() => Assert.That(view.Markup, Does.Contain("Aún no tienes listados.")));
 
-        view.Find("input[placeholder='Título del nuevo listado']").Input("  Nuevo listado  ");
+        view.Find("fluent-text-input[placeholder='Título del nuevo listado']").Change("  Nuevo listado  ");
         view.Find("form").Submit();
 
         view.WaitForAssertion(() =>
@@ -64,7 +64,7 @@ public class TodoListsIndexTests
         var view = fixture.Context.Render<TodoListsPage>();
 
         view.WaitForAssertion(() => Assert.That(view.Markup, Does.Contain("Compras")));
-        Assert.That(view.FindAll("button"), Is.Empty);
+        Assert.That(view.FindAll("fluent-button"), Is.Empty);
         Assert.That(view.FindAll("form"), Is.Empty);
     }
 
@@ -77,7 +77,7 @@ public class TodoListsIndexTests
         var view = fixture.Context.Render<TodoListsPage>();
 
         view.WaitForAssertion(() => Assert.That(view.Markup, Does.Contain("Compras")));
-        var buttons = view.FindAll("button").Select(button => button.TextContent.Trim()).ToList();
+        var buttons = view.FindAll("fluent-button").Select(button => button.TextContent.Trim()).ToList();
         Assert.That(buttons, Does.Contain("Crear listado"));
         Assert.That(buttons, Does.Contain("Renombrar"));
         Assert.That(buttons, Does.Contain("Eliminar"));

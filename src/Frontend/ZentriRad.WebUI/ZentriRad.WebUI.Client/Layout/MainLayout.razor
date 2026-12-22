@@ -1,8 +1,15 @@
 @inherits LayoutComponentBase
 
-<NavMenu />
+<FluentLayout>
+    <FluentLayoutItem Area="LayoutArea.Header">
+        <NavMenu />
+    </FluentLayoutItem>
+    <FluentLayoutItem Area="LayoutArea.Content">
+        @Body
+    </FluentLayoutItem>
+</FluentLayout>
 
-@Body
+<FluentProviders />
 
 <div id="blazor-error-ui" data-nosnippet>
     Ocurrió un error no controlado.

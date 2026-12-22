@@ -4,7 +4,7 @@
             <NotAuthorized>
                 <AuthorizeView Context="session">
                     <Authorized>
-                        <div class="alert alert-warning" role="alert">No tienes acceso a esta página.</div>
+                        <FluentMessageBar Intent="MessageBarIntent.Warning" role="alert">No tienes acceso a esta página.</FluentMessageBar>
                     </Authorized>
                     <NotAuthorized>
                         <RedirectToLogin />

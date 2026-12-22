@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.FluentUI.AspNetCore.Components;
 using ZentriRad.WebUI.Client;
 using ZentriRad.WebUI.Client.Authentication;
 using ZentriRad.WebUI.Client.Authorization;
@@ -123,6 +124,7 @@ internal sealed class UiFixture : IDisposable
     {
         Context.AddAuthorization().SetAuthorized("usuario-prueba");
         Context.JSInterop.Mode = JSRuntimeMode.Loose;
+        Context.Services.AddFluentUIComponents();
         Uma.Respond = _ => Task.FromResult(TestTransport.Json(
             new[] { new { rsname = "todo-lists", scopes = scopes.Split(',', StringSplitOptions.RemoveEmptyEntries) } }));
 

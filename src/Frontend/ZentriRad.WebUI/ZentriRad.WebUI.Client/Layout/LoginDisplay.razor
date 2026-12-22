@@ -3,11 +3,13 @@
 
 <AuthorizeView>
     <Authorized>
-        <span class="navbar-text me-3">@context.User.Identity?.Name</span>
-        <button type="button" class="btn btn-outline-light btn-sm" @onclick="LogOut">Cerrar sesión</button>
+        <span>@context.User.Identity?.Name</span>
+        <FluentButton Appearance="ButtonAppearance.Outline" Size="ButtonSize.Small"
+                      IconStart="@(new Icons.Regular.Size16.ArrowExit())" OnClick="LogOut">Cerrar sesión</FluentButton>
     </Authorized>
     <NotAuthorized>
-        <button type="button" class="btn btn-light btn-sm" @onclick="LogIn">Iniciar sesión</button>
+        <FluentButton Appearance="ButtonAppearance.Default" Size="ButtonSize.Small"
+                      IconStart="@(new Icons.Regular.Size16.Person())" OnClick="LogIn">Iniciar sesión</FluentButton>
     </NotAuthorized>
 </AuthorizeView>
 

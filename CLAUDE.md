@@ -110,8 +110,13 @@ Si un servicio crece, pártelo en clases parciales por responsabilidad (`XServic
 ## Frontend
 
 `InteractiveWebAssembly` global, **sin prerenderizado**: el host sirve el shell y los estáticos sin
-autenticar y nunca prerenderiza datos de negocio. Bootstrap con assets locales y componentes Razor
-pequeños; sin MudBlazor.
+autenticar y nunca prerenderiza datos de negocio. UI con **Fluent UI Blazor v5**
+(`Microsoft.FluentUI.AspNetCore.Components` e `.Icons`, MIT, misma versión ambos) y componentes Razor
+pequeños; sin Bootstrap ni MudBlazor. El layout es `FluentLayout` + `<FluentProviders />`; los estilos
+propios van en `app.css` con prefijo `zr-` y usan los tokens de Fluent (`var(--color…)`, `var(--spacing…)`).
+Los inputs de Fluent conservan estado interno: si revierte un cambio optimista, fuerza el re-render
+(p. ej. `@key`, como en `TodoItemRow`). En bUnit se seleccionan los web components (`fluent-button`,
+`fluent-checkbox`, `fluent-text-input`), no `button`/`input`, y el fixture registra `AddFluentUIComponents()`.
 
 Los permisos llegan de Keycloak UMA a un estado en memoria (se descarta al cambiar la identidad y se
 refresca periódicamente). Envuelve la UI protegida en `<AccessGuard Resource="..." Scope="...">` para

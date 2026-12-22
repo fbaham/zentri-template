@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.FluentUI.AspNetCore.Components;
 using ZentriRad.WebUI.Client;
 using ZentriRad.WebUI.Client.Api;
 using ZentriRad.WebUI.Client.Authentication;
@@ -13,6 +14,7 @@ var settings = await configurationClient.GetFromJsonAsync<PublicClientSettings>(
 settings.Validate();
 
 builder.Services.AddSingleton(settings);
+builder.Services.AddFluentUIComponents();
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddOidcAuthentication(options =>

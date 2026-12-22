@@ -6,65 +6,74 @@
 
 <PageTitle>Mis listados · ZENTRI RAD</PageTitle>
 
-<div class="container py-3">
-    <h1 class="h3">Mis listados</h1>
+<div class="zr-page">
+    <h1>Mis listados</h1>
     <AccessGuard Resource="todo-lists">
         @if (CanWrite)
         {
-            <h2 class="h5">Nuevo listado</h2>
+            <h2>Nuevo listado</h2>
             <TodoListForm Label="Título del nuevo listado" Placeholder="Título del nuevo listado" SubmitText="Crear listado"
                           Busy="_busy" OnSubmit="CreateAsync" />
         }
 
         @if (_actionError is not null)
         {
-            <div class="alert alert-danger" role="alert">@_actionError</div>
+            <FluentMessageBar Intent="MessageBarIntent.Error" role="alert">@_actionError</FluentMessageBar>
         }
 
         @if (_loading)
         {
-            <p role="status">Cargando listados…</p>
+            <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" role="status">
+                <FluentSpinner Size="SpinnerSize.ExtraSmall" /> Cargando listados…
+            </FluentStack>
         }
         else if (_loadError is not null)
         {
-            <div class="alert alert-danger" role="alert">@_loadError
-                <button class="btn btn-sm btn-outline-danger ms-2" @onclick="LoadAsync">Reintentar</button></div>
+            <FluentMessageBar Intent="MessageBarIntent.Error" role="alert">
+                <ChildContent>@_loadError</ChildContent>
+                <ActionsTemplate>
+                    <FluentButton Size="ButtonSize.Small" OnClick="LoadAsync">Reintentar</FluentButton>
+                </ActionsTemplate>
+            </FluentMessageBar>
         }
         else if (_lists.Count == 0)
         {
-            <p class="text-muted">Aún no tienes listados.</p>
+            <p class="zr-muted">Aún no tienes listados.</p>
         }
         else
         {
-            <ul class="list-group">
+            <ul class="zr-list">
                 @foreach (var list in _lists)
                 {
-                    <li class="list-group-item" @key="list.Id">
+                    <li class="zr-list-item" @key="list.Id">
                         @if (_renamingId == list.Id)
                         {
-                            <TodoListForm Label="Nuevo título" Placeholder="Nuevo título" SubmitText="Guardar" InitialValue="@list.Title"
-                                          Busy="_busy" OnSubmit="title => RenameAsync(list.Id, title)" />
-                            <button class="btn btn-sm btn-link" @onclick="() => _renamingId = null">Cancelar</button>
+                            <div class="zr-grow">
+                                <TodoListForm Label="Nuevo título" Placeholder="Nuevo título" SubmitText="Guardar" InitialValue="@list.Title"
+                                              Busy="_busy" OnSubmit="title => RenameAsync(list.Id, title)" />
+                            </div>
+                            <FluentButton Appearance="ButtonAppearance.Transparent" Size="ButtonSize.Small" OnClick="() => _renamingId = null">Cancelar</FluentButton>
                         }
                         else
                         {
-                            <div class="d-flex align-items-center gap-2">
-                                <a class="flex-grow-1" href="/todo-lists/@list.Id">@list.Title</a>
-                                <span class="badge text-bg-secondary" title="Completados / total">@list.CompletedItems/@list.TotalItems</span>
+                            <a class="zr-grow" href="/todo-lists/@list.Id">@list.Title</a>
+                            <FluentBadge Appearance="BadgeAppearance.Tint" Color="BadgeColor.Informative" title="Completados / total">@list.CompletedItems/@list.TotalItems</FluentBadge>
                                 @if (CanWrite)
                                 {
-                                    <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => _renamingId = list.Id">Renombrar</button>
+                                    <FluentButton Appearance="ButtonAppearance.Subtle" Size="ButtonSize.Small" Disabled="@_busy"
+                                              IconStart="@(new Icons.Regular.Size16.Rename())" OnClick="() => _renamingId = list.Id">Renombrar</FluentButton>
                                     @if (_confirmDeleteId == list.Id)
                                     {
-                                        <button class="btn btn-sm btn-danger" disabled="@_busy" @onclick="() => DeleteAsync(list.Id)">Confirmar eliminación</button>
-                                        <button class="btn btn-sm btn-link" @onclick="() => _confirmDeleteId = null">Cancelar</button>
+                                        <FluentButton Appearance="ButtonAppearance.Primary" Size="ButtonSize.Small" Disabled="@_busy"
+                                                  OnClick="() => DeleteAsync(list.Id)">Confirmar eliminación</FluentButton>
+                                        <FluentButton Appearance="ButtonAppearance.Transparent" Size="ButtonSize.Small" OnClick="() => _confirmDeleteId = null">Cancelar</FluentButton>
                                     }
                                     else
                                     {
-                                        <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => _confirmDeleteId = list.Id">Eliminar</button>
+                                        <FluentButton Appearance="ButtonAppearance.Subtle" Size="ButtonSize.Small" Disabled="@_busy"
+                                                  IconStart="@(new Icons.Regular.Size16.Delete())" OnClick="() => _confirmDeleteId = list.Id">Eliminar</FluentButton>
                                     }
                                 }
-                            </div>
                         }
                     </li>
                 }

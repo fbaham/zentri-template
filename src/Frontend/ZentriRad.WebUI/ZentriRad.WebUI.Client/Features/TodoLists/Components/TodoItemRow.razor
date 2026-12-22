@@ -1,17 +1,17 @@
 @using ZentriRad.WebUI.Client.Features.TodoLists.Models
 
-<li class="list-group-item d-flex align-items-center gap-2">
-    <input type="checkbox" class="form-check-input mt-0" id="@_id" checked="@Item.IsCompleted"
-           disabled="@(Item.Busy || !CanWrite)" @onchange="() => OnToggle.InvokeAsync(Item)" />
-    <label class="flex-grow-1 @(Item.IsCompleted ? "text-decoration-line-through text-muted" : null)" for="@_id">@Item.Title</label>
+<li class="zr-list-item">
+    <FluentCheckbox @key="_checkboxVersion" Id="@_id" Value="@Item.IsCompleted" ValueChanged="@((bool value) => ToggleAsync(value))"
+                    Disabled="@(Item.Busy || !CanWrite)" AriaLabel="@Item.Title" />
+    <label class="zr-grow @(Item.IsCompleted ? "zr-completed" : null)" for="@_id">@Item.Title</label>
     @if (Item.Busy)
     {
-        <span class="spinner-border spinner-border-sm" role="status" aria-label="Guardando"></span>
+        <FluentSpinner Size="SpinnerSize.ExtraSmall" role="status" aria-label="Guardando" />
     }
     @if (CanWrite)
     {
-        <button type="button" class="btn btn-sm btn-outline-danger" disabled="@Item.Busy"
-                @onclick="() => OnDelete.InvokeAsync(Item)">Eliminar</button>
+        <FluentButton Appearance="ButtonAppearance.Subtle" Size="ButtonSize.Small" Disabled="@Item.Busy"
+                      IconStart="@(new Icons.Regular.Size16.Delete())" OnClick="() => OnDelete.InvokeAsync(Item)">Eliminar</FluentButton>
     }
 </li>
 
@@ -21,4 +21,26 @@
     [Parameter] public bool CanWrite { get; set; }
     [Parameter] public EventCallback<TodoItemViewModel> OnToggle { get; set; }
     [Parameter] public EventCallback<TodoItemViewModel> OnDelete { get; set; }
+
+    // FluentCheckbox conserva su estado interno: si el padre revierte el cambio optimista (la API
+    // falló), el valor recibido difiere del mostrado y se recrea el componente para reflejarlo.
+    private bool _shownValue;
+    private int _checkboxVersion;
+
+    protected override void OnInitialized() => _shownValue = Item.IsCompleted;
+
+    protected override void OnParametersSet()
+    {
+        if (Item.IsCompleted != _shownValue)
+        {
+            _shownValue = Item.IsCompleted;
+            _checkboxVersion++;
+        }
+    }
+
+    private Task ToggleAsync(bool value)
+    {
+        _shownValue = value;
+        return OnToggle.InvokeAsync(Item);
+    }
 }

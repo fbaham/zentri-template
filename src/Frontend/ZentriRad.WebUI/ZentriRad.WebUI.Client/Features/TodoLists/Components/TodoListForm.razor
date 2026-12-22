@@ -1,16 +1,12 @@
-<form class="row g-2 mb-3" @onsubmit="SubmitAsync">
-    <div class="col">
-        <label class="visually-hidden" for="@_id">@Label</label>
-        <input id="@_id" class="form-control" maxlength="200" placeholder="@Placeholder" @bind="_title" @bind:event="oninput" disabled="@(Busy || Disabled)" />
-    </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary" disabled="@(Busy || Disabled || string.IsNullOrWhiteSpace(_title))">@SubmitText</button>
-    </div>
+<form class="zr-form" @onsubmit="SubmitAsync">
+    <FluentTextInput Class="zr-grow" Width="100%" MaxLength="200" Placeholder="@Placeholder" AriaLabel="@Label"
+                     @bind-Value="_title" Immediate="true" Disabled="@(Busy || Disabled)" />
+    <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary"
+                  Disabled="@(Busy || Disabled || string.IsNullOrWhiteSpace(_title))">@SubmitText</FluentButton>
 </form>
 
 @code {
-    private readonly string _id = $"form-{Guid.NewGuid():N}";
-    private string _title = "";
+    private string? _title = "";
 
     [Parameter] public string Label { get; set; } = "Título";
     [Parameter] public string Placeholder { get; set; } = "Título";
@@ -25,7 +21,7 @@
 
     private async Task SubmitAsync()
     {
-        var title = _title.Trim();
+        var title = (_title ?? "").Trim();
         if (title.Length == 0 || Busy || Disabled) return;
         if (await OnSubmit(title)) _title = "";
     }

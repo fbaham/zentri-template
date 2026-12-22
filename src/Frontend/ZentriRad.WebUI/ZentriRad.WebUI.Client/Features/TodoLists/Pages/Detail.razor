@@ -7,45 +7,51 @@
 
 <PageTitle>@(_title ?? "Listado") · ZENTRI RAD</PageTitle>
 
-<div class="container py-3">
-    <p><a href="/todo-lists">&larr; Mis listados</a></p>
+<div class="zr-page">
+    <p><FluentLink Href="/todo-lists" IconStart="@(new Icons.Regular.Size16.ArrowLeft())">Mis listados</FluentLink></p>
     <AccessGuard Resource="todo-lists">
         @if (_loading)
         {
-            <p role="status">Cargando listado…</p>
+            <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" role="status">
+                <FluentSpinner Size="SpinnerSize.ExtraSmall" /> Cargando listado…
+            </FluentStack>
         }
         else if (_notFound)
         {
-            <div class="alert alert-warning" role="alert">Listado no encontrado. <a href="/todo-lists">Volver a Mis listados</a></div>
+            <FluentMessageBar Intent="MessageBarIntent.Warning" role="alert">Listado no encontrado. <a href="/todo-lists">Volver a Mis listados</a></FluentMessageBar>
         }
         else if (_loadError is not null)
         {
-            <div class="alert alert-danger" role="alert">@_loadError
-                <button class="btn btn-sm btn-outline-danger ms-2" @onclick="LoadAsync">Reintentar</button></div>
+            <FluentMessageBar Intent="MessageBarIntent.Error" role="alert">
+                <ChildContent>@_loadError</ChildContent>
+                <ActionsTemplate>
+                    <FluentButton Size="ButtonSize.Small" OnClick="LoadAsync">Reintentar</FluentButton>
+                </ActionsTemplate>
+            </FluentMessageBar>
         }
         else
         {
-            <h1 class="h3">@_title</h1>
+            <h1>@_title</h1>
 
             @if (_actionError is not null)
             {
-                <div class="alert alert-danger" role="alert">@_actionError</div>
+                <FluentMessageBar Intent="MessageBarIntent.Error" role="alert">@_actionError</FluentMessageBar>
             }
 
             @if (CanWrite)
             {
-                <h2 class="h5">Agregar ToDo</h2>
+                <h2>Agregar ToDo</h2>
                 <TodoListForm Label="Título del ToDo" Placeholder="Título del ToDo" SubmitText="Agregar ToDo"
                               Busy="_adding" OnSubmit="AddAsync" />
             }
 
             @if (_items.Count == 0)
             {
-                <p class="text-muted">Este listado aún no tiene ToDos.</p>
+                <p class="zr-muted">Este listado aún no tiene ToDos.</p>
             }
             else
             {
-                <ul class="list-group">
+                <ul class="zr-list">
                     @foreach (var item in _items)
                     {
                         <TodoItemRow @key="item.Id" Item="item" CanWrite="CanWrite" OnToggle="ToggleAsync" OnDelete="DeleteAsync" />

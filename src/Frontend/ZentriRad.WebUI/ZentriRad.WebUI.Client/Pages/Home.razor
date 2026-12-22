@@ -2,12 +2,12 @@
 
 <PageTitle>Inicio · ZENTRI RAD</PageTitle>
 
-<div class="container py-3">
+<div class="zr-page">
     <h1>ZENTRI RAD</h1>
     <p>Bienvenido.</p>
     <AuthorizeView>
         <Authorized>
-            <a class="btn btn-primary" href="/todo-lists">Mis listados</a>
+            <FluentAnchorButton Href="/todo-lists" Appearance="ButtonAppearance.Primary">Mis listados</FluentAnchorButton>
         </Authorized>
         <NotAuthorized>
             <p>Inicia sesión para ver tus listados.</p>

@@ -3,11 +3,18 @@
 
 @if (_error is not null)
 {
-    <div class="alert alert-danger" role="alert">@_error <button class="btn btn-sm btn-outline-danger" @onclick="LoadAsync">Reintentar</button></div>
+    <FluentMessageBar Intent="MessageBarIntent.Error" role="alert">
+        <ChildContent>@_error</ChildContent>
+        <ActionsTemplate>
+            <FluentButton Size="ButtonSize.Small" OnClick="LoadAsync">Reintentar</FluentButton>
+        </ActionsTemplate>
+    </FluentMessageBar>
 }
 else if (_loading || !Permissions.IsLoaded)
 {
-    <p role="status">Comprobando permisos…</p>
+    <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" role="status">
+        <FluentSpinner Size="SpinnerSize.ExtraSmall" /> Comprobando permisos…
+    </FluentStack>
 }
 else if (Permissions.HasScope(Resource, Scope))
 {
@@ -15,7 +22,7 @@ else if (Permissions.HasScope(Resource, Scope))
 }
 else
 {
-    <div class="alert alert-warning" role="alert">No tienes permiso para acceder a esta sección.</div>
+    <FluentMessageBar Intent="MessageBarIntent.Warning" role="alert">No tienes permiso para acceder a esta sección.</FluentMessageBar>
 }
 
 @code {
